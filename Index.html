@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Links HTML - FUNCIONAL</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        h1 {
+            color: #764ba2;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .editor-section, .preview-section {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        h3 {
+            color: #444;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+        
+        textarea {
+            width: 100%;
+            height: 350px;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            resize: vertical;
+            margin-bottom: 15px;
+            transition: border 0.3s;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #764ba2;
+        }
+        
+        .control-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(to right, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #444;
+        }
+        
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+        
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .btn-info {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .preview-area {
+            height: 350px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            overflow: hidden;
+            background: white;
+            margin-bottom: 15px;
+        }
+        
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        
+        .result-box {
+            background: #f8f9ff;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            border-left: 5px solid #667eea;
+            display: none;
+        }
+        
+        .result-box.active {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .link-container {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .link-display {
+            word-break: break-all;
+            font-family: monospace;
+            font-size: 12px;
+            color: #0066cc;
+            margin-bottom: 10px;
+            padding: 10px;
+            background: #f9f9f9;
+            border-radius: 5px;
+            max-height: 100px;
+            overflow-y: auto;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            color: #666;
+            font-size: 13px;
+            margin-top: 10px;
+        }
+        
+        .result-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .info-box {
+            background: #fff8e1;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 30px;
+            border-left: 5px solid #ffb300;
+        }
+        
+        .info-box h4 {
+            color: #ff6f00;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .info-box ol {
+            margin-left: 20px;
+            line-height: 1.8;
+        }
+        
+        .info-box code {
+            background: #f5f5f5;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+            color: #d63384;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .status-message {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #10b981;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            display: none;
+            z-index: 1000;
+        }
+        
+        .status-message.error {
+            background: #ef4444;
+        }
+        
+        .dica {
+            font-size: 13px;
+            color: #666;
+            margin-top: 10px;
+            font-style: italic;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .control-buttons, .result-buttons {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Gerador de Links HTML - FUNCIONAL</h1>
+            <p class="subtitle">Agora vai! Seu HTML aparece no link gerado.</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="editor-section">
+                <h3>Seu Código HTML:</h3>
+                <textarea id="htmlCode" placeholder="Cole seu código HTML aqui...">
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Meu Site FUNCIONAL</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 40px;
+            text-align: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .card {
+            background: rgba(255,255,255,0.1);
+            padding: 40px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            max-width: 600px;
+            margin: 50px auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: white;
+            margin-bottom: 20px;
+            font-size: 2.5em;
+        }
+        p {
+            font-size: 1.2em;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        .destaque {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            display: inline-block;
+            margin: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1> Site FUNCIONAL!</h1>
+        <p>Este site foi gerado corretamente!</p>
+        <p>O link contém <span class="destaque">ESTE HTML</span> que você está vendo.</p>
+        <p>Teste este gerador com seu próprio código HTML!</p>
+    </div>
+</body>
+</html></textarea>
+                
+                <div class="control-buttons">
+                    <button class="btn-secondary" onclick="updatePreview()">
+                         Ver Preview
+                    </button>
+                    <button class="btn-primary" onclick="generateWorkingLink()">
+                         Gerar Link FUNCIONAL
+                    </button>
+                    <button class="btn-success" onclick="downloadHTML()">
+                         Baixar HTML
+                    </button>
+                    <button class="btn-danger" onclick="clearEditor()">
+                         Limpar
+                    </button>
+                </div>
+                
+                <p class="dica"><strong>Dica:</strong> Links muito grandes (>10.000 caracteres) podem não abrir em todos navegadores.</p>
+            </div>
+            
+            <div class="preview-section">
+                <h3>Visualização:</h3>
+                <div class="preview-area">
+                    <iframe id="previewFrame" title="Pré-visualização do HTML"></iframe>
+                </div>
+                <button class="btn-info" onclick="openInNewWindow()">
+                     Abrir em Nova Janela
+                </button>
+            </div>
+        </div>
+        
+        <div class="result-box" id="resultBox">
+            <h3> Link FUNCIONAL Gerado!</h3>
+            <p>Seu link contém o HTML que você criou. Teste agora:</p>
+            
+            <div class="link-container">
+                <div class="link-display" id="linkDisplay">
+                    <!-- Link será inserido aqui -->
+                </div>
+                <div class="stats" id="linkStats">
+                    <!-- Estatísticas serão inseridas aqui -->
+                </div>
+            </div>
+            
+            <div class="result-buttons">
+                <button class="btn-success" onclick="testLink()">
+                     Testar Link
+                </button>
+                <button class="btn-primary" onclick="copyLink()">
+                     Copiar Link
+                </button>
+                <button class="btn-info" onclick="shareLink()">
+                     Compartilhar
+                </button>
+                <button class="btn-secondary" onclick="closeResult()">
+                     Fechar
+                </button>
+            </div>
+            
+            <p class="dica"><strong>Como funciona:</strong> Este link é um "Data URL" que contém todo o seu HTML codificado. Quando aberto, o navegador decodifica e mostra seu site.</p>
+        </div>
+        
+        <div class="info-box">
+            <h4> Importante para hospedar no GitHub Pages:</h4>
+            <ol>
+                <li>Salve este código como <code>index.html</code></li>
+                <li>Crie um repositório no GitHub</li>
+                <li>Faça upload do arquivo</li>
+                <li>Ative o GitHub Pages nas configurações</li>
+                <li>Seu site estará em: <code>https://seuusuario.github.io/nomerepositorio</code></li>
+                <li><strong>Exemplo:</strong> <code>https://guizinz16z.github.io/Chk/</code></li>
+            </ol>
+        </div>
+        
+        <footer>
+            <p>Gerador de Links HTML FUNCIONAL © 2024 | Links que realmente mostram seu HTML</p>
+        </footer>
+    </div>
+    
+    <div class="status-message" id="statusMessage"></div>
+
+<script>
+// Variáveis globais
+let currentHTML = '';
+let currentLink = '';
+
+// Atualizar preview
+function updatePreview() {
+    currentHTML = document.getElementById('htmlCode').value;
+    const previewFrame = document.getElementById('previewFrame');
+    
+    try {
+        const previewDoc = previewFrame.contentDocument || previewFrame.contentWindow.document;
+        previewDoc.open();
+        previewDoc.write(currentHTML);
+        previewDoc.close();
+        showStatus(' Preview atualizado!');
+    } catch (error) {
+        console.error('Erro no preview:', error);
+        showStatus(' Erro ao atualizar preview', 'error');
+    }
+}
+
+// Gerar link funcional
+function generateWorkingLink() {
+    currentHTML = document.getElementById('htmlCode').value;
+    
+    if (!currentHTML.trim()) {
+        showStatus(' Digite algum código HTML primeiro!', 'error');
+        return;
+    }
+    
+    try {
+        // Codificar o HTML para URL
+        const encodedHTML = encodeURIComponent(currentHTML);
+        
+        // Verificar tamanho
+        const htmlSize = encodedHTML.length;
+        
+        if (htmlSize > 100000) {
+            showStatus(' HTML muito grande! Tentando método alternativo...', 'error');
+            generateCompressedLink();
+            return;
+        }
+        
+        // Criar Data URL
+        currentLink = 'data:text/html;charset=UTF-8,' + encodedHTML;
+        
+        // Mostrar resultado
+        showResult(currentLink);
+        showStatus(' Link funcional gerado!');
+        
+    } catch (error) {
+        showStatus(' Erro ao gerar link', 'error');
+        console.error('Erro:', error);
+    }
+}
+
+// Gerar link comprimido para HTMLs grandes
+function generateCompressedLink() {
+    try {
+        // Comprimir HTML
+        let compressedHTML = currentHTML
+            .replace(/<!--.*?-->/gs, '')
+            .replace(/\s+/g, ' ')
+            .replace(/\s*([{};:,>])\s*/g, '$1')
+            .trim();
+        
+        // Se ainda for grande, usar base64
+        if (compressedHTML.length > 50000) {
+            // Converter para base64
+            const base64HTML = btoa(unescape(encodeURIComponent(currentHTML)));
+            currentLink = 'data:text/html;base64,' + base64HTML;
+        } else {
+            // Usar HTML comprimido
+            const encodedHTML = encodeURIComponent(compressedHTML);
+            currentLink = 'data:text/html;charset=UTF-8,' + encodedHTML;
+        }
+        
+        showResult(currentLink);
+        showStatus(' Link comprimido gerado!');
+        
+    } catch (error) {
+        showStatus(' Erro ao comprimir link', 'error');
+        generateFallbackLink();
+    }
+}
+
+// Método de fallback
+function generateFallbackLink() {
+    const loaderHTML = `<!DOCTYPE html><html><head><title>Meu Site</title><style>body{font-family:Arial;padding:20px;text-align:center;background:#f0f2f5}.loader{border:5px solid #f3f3f3;border-top:5px solid #667eea;border-radius:50%;width:50px;height:50px;animation:spin 1s linear infinite;margin:20px auto}@keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}</style></head><body><div class="loader"></div><h2>Carregando seu site...</h2><div id="content"></div><script>const htmlCode=\`${currentHTML.replace(/`/g, '\\`').replace(/\n/g, '\\n')}\`;document.getElementById('content').innerHTML=htmlCode;document.title=htmlCode.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i)?.[1]||'Meu Site';<\/script></body></html>`;
+    
+    currentLink = 'data:text/html;charset=UTF-8,' + encodeURIComponent(loaderHTML);
+    showResult(currentLink);
+    showStatus(' Link fallback gerado!');
+}
+
+// Mostrar resultado
+function showResult(link) {
+    document.getElementById('resultBox').classList.add('active');
+    
+    const displayLink = link.length > 120 ? link.substring(0, 120) + '...' : link;
+    const linkDisplay = document.getElementById('linkDisplay');
+    const linkStats = document.getElementById('linkStats');
+    
+    linkDisplay.innerHTML = `<a href="${link}" target="_blank" style="color:#667eea;text-decoration:none;">${displayLink}</a>`;
+    
+    linkStats.innerHTML = `
+        <div><strong>Tamanho do HTML:</strong> ${currentHTML.length.toLocaleString()} caracteres</div>
+        <div><strong>Tamanho do link:</strong> ${link.length.toLocaleString()} caracteres</div>
+    `;
+    
+    // Rolar para resultado
+    document.getElementById('resultBox').scrollIntoView({ behavior: 'smooth' });
+}
+
+// Copiar link
+function copyLink() {
+    if (!currentLink) {
+        showStatus(' Nenhum link disponível', 'error');
+        return;
+    }
+    
+    navigator.clipboard.writeText(currentLink)
+        .then(() => showStatus(' Link copiado!'))
+        .catch(() => {
+            // Fallback
+            const textarea = document.createElement('textarea');
+            textarea.value = currentLink;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showStatus(' Link copiado!');
+        });
+}
+
+// Testar link
+function testLink() {
+    if (currentLink) {
+        window.open(currentLink, '_blank');
+        showStatus(' Abrindo link...');
+    } else {
+        showStatus(' Nenhum link para testar', 'error');
+    }
+}
+
+// Compartilhar link
+function shareLink() {
+    if (!currentLink) {
+        showStatus(' Nenhum link para compartilhar', 'error');
+        return;
+    }
+    
+    if (navigator.share) {
+        navigator.share({
+            title: 'Meu Site HTML',
+            text: 'Confira este site que criei:',
+            url: currentLink
+        }).catch(() => copyLink());
+    } else {
+        copyLink();
+    }
+}
+
+// Fechar resultado
+function closeResult() {
+    document.getElementById('resultBox').classList.remove('active');
+}
+
+// Baixar HTML
+function downloadHTML() {
+    currentHTML = document.getElementById('htmlCode').value;
+    
+    if (!currentHTML.trim()) {
+        showStatus(' Digite algum código HTML primeiro!', 'error');
+        return;
+    }
+    
+    const blob = new Blob([currentHTML], { type: 'text/html' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'meu-site.html';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    
+    showStatus(' HTML baixado!');
+}
+
+// Limpar editor
+function clearEditor() {
+    if (confirm('Tem certeza que deseja limpar o editor?')) {
+        document.getElementById('htmlCode').value = '';
+        currentHTML = '';
+        updatePreview();
+        showStatus(' Editor limpo!');
+    }
+}
+
+// Abrir em nova janela
+function openInNewWindow() {
+    const htmlCode = document.getElementById('htmlCode').value;
+    
+    if (!htmlCode.trim()) {
+        showStatus(' Digite algum código HTML primeiro!', 'error');
+        return;
+    }
+    
+    const newWindow = window.open();
+    newWindow.document.write(htmlCode);
+    newWindow.document.close();
+    showStatus(' Aberto em nova janela!');
+}
+
+// Mostrar status
+function showStatus(message, type = 'success') {
+    const status = document.getElementById('statusMessage');
+    status.textContent = message;
+    status.className = 'status-message';
+    if (type === 'error') status.classList.add('error');
+    status.style.display = 'block';
+    
+    setTimeout(() => {
+        status.style.display = 'none';
+    }, 3000);
+}
+
+// Inicializar
+document.addEventListener('DOMContentLoaded', function() {
+    updatePreview();
+    
+    // Verificar se há parâmetro de teste
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.has('test')) {
+        document.getElementById('htmlCode').value = '<!DOCTYPE html><html><head><title>Teste</title></head><body><h1> Teste Funcionando!</h1></body></html>';
+        updatePreview();
+        setTimeout(() => {
+            generateWorkingLink();
+        }, 1000);
+    }
+});
+</script>
+</body>
+</html>
